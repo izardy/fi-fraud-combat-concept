@@ -57,6 +57,7 @@
      - [ ] ```cd fi-fraud-combat-concept```
      - [ ] ```pip install -r requirements.txt```
   #### Test Scam/Fraud Public Sharing Platform Approach
+     - [ ] ```flask --app flaskr init-db```
      - [ ] ```flask --app flaskr run --debug```
      - [ ] Check https://localhost:5000 to access the web apps
      - [ ] All the shared data ingested into sqlite db via method3_public_contribution/instance/flaskr.sqlite (table name scammers)
