@@ -37,8 +37,7 @@ def load_logged_in_user():
             'SELECT * FROM user WHERE id = ?', (user_id,)
         ).fetchone()
         
-    uploaded_file_path_pdf = "flaskr/static/data/"+ str(g.user['id'])+"/pdf/"
-        
+    uploaded_file_path_pdf = "flaskr/static/data/"+ str(g.user['id'])+"/pdf/" 
     try:
         uploaded_file=os.listdir(uploaded_file_path_pdf)[0]
         if ".pdf" in uploaded_file:
@@ -65,12 +64,11 @@ from flask import jsonify
 @login_required
 def index():
     db = get_db()
-
     accountID=g.user['accountID']
     productNAME=g.user['productNAME']
 
-    query_account_balance = "SELECT accountBAL FROM 'productID(1)-transactions'"+ " WHERE accountID = '"+ accountID + "' ORDER BY ROWID DESC LIMIT 1"
-    query_last_5_transactions = "SELECT * FROM 'productID(1)-transactions'"+ " WHERE accountID = '"+ accountID + "' ORDER BY ROWID DESC LIMIT 10"
+    query_account_balance = "SELECT accountBAL FROM 'product1_transactions'"+ " WHERE accountID = '"+ accountID + "' ORDER BY ROWID DESC LIMIT 1"
+    query_last_5_transactions = "SELECT * FROM 'product1_transactions'"+ " WHERE accountID = '"+ accountID + "' ORDER BY ROWID DESC LIMIT 10"
     query_total_monthly_transactions = """
     WITH RECURSIVE 
     dates(date) AS (
@@ -84,8 +82,8 @@ def index():
     strftime('%Y-%m', dates.date) as month,
     COALESCE(SUM(CASE WHEN Amount < 0 THEN ABS(Amount) ELSE 0 END), 0) as total_expenses
     FROM dates
-    LEFT JOIN "productID(1)-transactions" 
-    ON strftime('%Y-%m', "productID(1)-transactions".date) = strftime('%Y-%m', dates.date)
+    LEFT JOIN "product1_transactions" 
+    ON strftime('%Y-%m', "product1_transactions".date) = strftime('%Y-%m', dates.date)
     AND accountID = '"""+ accountID + """'
     GROUP BY strftime('%Y-%m', dates.date)
     ORDER BY month;
@@ -95,7 +93,7 @@ def index():
     (SELECT *, SUM(ABS(total_amount)) OVER() as denominator FROM 
     (SELECT category, COUNT(*) as transaction_count, SUM(ABS(Amount)) as total_amount, ROUND(AVG(ABS(Amount)), 2) as average_amount
     FROM 
-    (SELECT * FROM "productID(1)-transactions" WHERE accountID = '"""+ accountID + """' AND transactionTYPE = "Debit" AND date >= date('now', '-30 days') ORDER BY ROWID DESC)
+    (SELECT * FROM "product1_transactions" WHERE accountID = '"""+ accountID + """' AND transactionTYPE = "Debit" AND date >= date('now', '-30 days') ORDER BY ROWID DESC)
     GROUP BY category))
         """
     

@@ -62,7 +62,7 @@ def register():
             try:
                 # Corrected SQL with proper columns/values
                 db.execute(
-                    """INSERT INTO cif 
+                    """INSERT INTO user 
                     (username, password, firstname, lastname, gender, dob,
                      address1, address2, postcode, area, state, productID, productNAME, accountID) 
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
@@ -95,18 +95,18 @@ def login():
         
         db = get_db()
         error = None
-        cif = db.execute(
-            'SELECT * FROM cif WHERE username = ?', (email,)  # Changed to email
+        user = db.execute(
+            'SELECT * FROM user WHERE username = ?', (email,)  # Changed to email
         ).fetchone()
 
-        if cif is None:
+        if user is None:
             error = 'Incorrect username.'
-        elif not check_password_hash(cif['password'], password):
+        elif not check_password_hash(user['password'], password):
             error = 'Incorrect password.'
 
         if error is None:
             session.clear()
-            session['user_id'] = cif['id']
+            session['user_id'] = user['id']
             return redirect(url_for('index'))
 
         flash(error)
@@ -123,7 +123,7 @@ def load_logged_in_user():
         g.user = None
     else:
         g.user = get_db().execute(
-            'SELECT * FROM cif WHERE id = ?', (user_id,)
+            'SELECT * FROM user WHERE id = ?', (user_id,)
         ).fetchone()
 
 #################################################################################### [LIST USER]
@@ -134,7 +134,7 @@ def registered_users():
         db = get_db()
         users = db.execute(
             'SELECT *'
-            ' FROM cif'
+            ' FROM user'
         ).fetchall()
         return render_template('auth/registered-users.html', users=users)
     else:
@@ -166,7 +166,7 @@ def password_update(id):
         else:
             db = get_db()
             db.execute(
-                'UPDATE cif SET password = ?'
+                'UPDATE user SET password = ?'
                 ' WHERE id = ?',
                 (generate_password_hash(new_password), id)
             )
@@ -180,7 +180,7 @@ def password_update(id):
 def get_user(id):
     user = get_db().execute(
         'SELECT *'
-        ' FROM cif'
+        ' FROM user'
         ' WHERE id = ?',(id,)
     ).fetchone()
 
@@ -235,14 +235,14 @@ def user_update(id):
         else:
             db = get_db()
             db.execute(
-                'UPDATE cif SET email = ?, phone = ?, address1 = ?, address2 = ?, postcode = ?, area = ?, state = ?, country = ?'
+                'UPDATE user SET email = ?, phone = ?, address1 = ?, address2 = ?, postcode = ?, area = ?, state = ?, country = ?'
                 ' WHERE id = ?',
                 (email, phone, address1, address2, postcode, area, state, country, id)
             )
             db.commit()
             return redirect(url_for('auth.registered_users'))
 
-    return render_template('auth/cif-update.html', user=user)
+    return render_template('auth/user-update.html', user=user)
 
 
 #################################################################################### [UPDATE USER PROFILE (ADMIN)]
@@ -254,7 +254,7 @@ def admin_update(id):
 
         # Fetch user
         users = db.execute(
-            'SELECT * FROM cif WHERE id = ?',
+            'SELECT * FROM user WHERE id = ?',
             (id,)
         ).fetchone()
 
@@ -296,7 +296,7 @@ def admin_update(id):
             else:
                 db = get_db()
                 db.execute(
-                    'UPDATE cif SET email = ?, phone = ?, address1 = ?, address2 = ?, postcode = ?, area = ?, state = ?'
+                    'UPDATE user SET email = ?, phone = ?, address1 = ?, address2 = ?, postcode = ?, area = ?, state = ?'
                     ' WHERE id = ?',
                     (email, phone, address1, address2, postcode, area, state, id)
                 )
